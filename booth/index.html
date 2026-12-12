@@ -79,6 +79,9 @@ h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
   <input id="vocVol" type="range" min="0" max="200" value="100">
   <label for="beatVol">Beat volume <span id="beatVolV">80%</span></label>
   <input id="beatVol" type="range" min="0" max="150" value="80">
+  <div class="row" style="margin-top:12px"><label class="chk"><input id="polish" type="checkbox" checked> Polish vocal (EQ, compression, reverb)</label></div>
+  <label for="verb">Reverb <span id="verbV">20%</span></label>
+  <input id="verb" type="range" min="0" max="60" value="20">
   <label for="nudge">Line up vocal (if you sound late, slide left) <span id="nudgeV">0 ms</span></label>
   <input id="nudge" type="range" min="-400" max="400" value="0" step="5">
 </section>
@@ -122,6 +125,16 @@ function loop(){draw();if(playing||recording){if(beat&&curPos()>total()+0.1){sto
 
 $('beatFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;ac();status('Loading beat…');try{const ab=await f.arrayBuffer();beat=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});beatName=f.name.replace(/\.[^.]+$/,'');$('beatName').textContent=f.name+' · '+fmt(beat.duration);beatPeaks=peaks(beat,600);voc=null;vocPeaks=null;head=0;['recBtn','playBtn'].forEach(i=>$(i).disabled=false);exp(false);status('Beat loaded. Headphones on, then hit Record.');draw()}catch(err){status('Could not read that file. Try an MP3 or WAV.')}});
 
+let irCache={};
+function impulse(c){const k=c.sampleRate;if(irCache[k]&&irCache[k].ctx===c)return irCache[k].b;const len=Math.floor(k*1.8),b=c.createBuffer(2,len,k);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)*(i<k*0.012?i/(k*0.012):1)}irCache[k]={ctx:c,b};return b}
+function vocalPath(c,out){if(!$('polish').checked)return out;
+ const f=(type,fr,g,q)=>{const n=c.createBiquadFilter();n.type=type;n.frequency.value=fr;if(g!=null)n.gain.value=g;if(q)n.Q.value=q;return n};
+ const hp=f('highpass',90,null,0.7),mud=f('peaking',320,-3,1),pres=f('peaking',3200,3,0.9),air=f('highshelf',10000,3.5),
+ cmp=c.createDynamicsCompressor();cmp.threshold.value=-24;cmp.knee.value=8;cmp.ratio.value=4;cmp.attack.value=0.005;cmp.release.value=0.15;
+ const mk=c.createGain();mk.gain.value=1.6;hp.connect(mud);mud.connect(pres);pres.connect(air);air.connect(cmp);cmp.connect(mk);mk.connect(out);
+ const amt=$('verb').value/100;if(amt>0){const cv=c.createConvolver();cv.buffer=impulse(c);const pre=c.createDelay(0.1);pre.delayTime.value=0.025;const w=c.createGain();w.gain.value=amt;mk.connect(pre);pre.connect(cv);cv.connect(w);w.connect(out)}
+ return hp}
+$('verb').addEventListener('input',()=>$('verbV').textContent=$('verb').value+'%');
 function startBeat(at,from){const s=ctx.createBufferSource();s.buffer=beat;s.connect(beatGain);s.start(at,Math.min(from,beat.duration));srcs.push(s)}
 function click(at,hi){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.5,at);g.gain.exponentialRampToValueAtTime(.001,at+.08);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.1)}
 
@@ -152,14 +165,15 @@ function stopAll(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];if(recordi
 $('stopBtn').addEventListener('click',()=>{stopAll();head=0;draw()});
 
 $('playBtn').addEventListener('click',()=>{if(playing){stopAll();return}ac();if(head>=total()-0.05)head=0;const from=head,t=ctx.currentTime+0.08;
- startBeat(t,from);if(voc){const vs=vocOffset+nudge(),s=ctx.createBufferSource();s.buffer=voc;s.connect(vocGain);if(vs>=from)s.start(t+(vs-from));else if(from-vs<voc.duration)s.start(t,from-vs);srcs.push(s)}
+ startBeat(t,from);if(voc){const vs=vocOffset+nudge(),s=ctx.createBufferSource();s.buffer=voc;s.connect(vocalPath(ctx,vocGain));if(vs>=from)s.start(t+(vs-from));else if(from-vs<voc.duration)s.start(t,from-vs);srcs.push(s)}
  playing=true;startCtx=t;startPos=from;$('playBtn').textContent='❚❚ Pause';$('stopBtn').disabled=false;loop()});
 
 function exp(on){['shareBtn','dlBtn','dlVoc'].forEach(i=>$(i).disabled=!on)}
 async function renderMix(){const sr=44100,T=total(),len=Math.ceil(T*sr)+sr/10,O=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new O(2,len,sr);
- const bg=oc.createGain();bg.gain.value=$('beatVol').value/100;bg.connect(oc.destination);const vg=oc.createGain();vg.gain.value=$('vocVol').value/100;vg.connect(oc.destination);
+ const lim=oc.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.1;lim.connect(oc.destination);
+ const bg=oc.createGain();bg.gain.value=$('beatVol').value/100;bg.connect(lim);const vg=oc.createGain();vg.gain.value=$('vocVol').value/100;vg.connect(lim);
  const b=oc.createBufferSource();b.buffer=beat;b.connect(bg);b.start(0);
- const vs=vocOffset+nudge(),v=oc.createBufferSource();v.buffer=voc;v.connect(vg);if(vs>=0)v.start(vs);else v.start(0,-vs);
+ const vs=vocOffset+nudge(),v=oc.createBufferSource();v.buffer=voc;v.connect(vocalPath(oc,vg));if(vs>=0)v.start(vs);else v.start(0,-vs);
  const out=await new Promise(res=>{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res)});return out}
 function wav(buf){const ch=buf.numberOfChannels,sr=buf.sampleRate,n=buf.length,dv=new DataView(new ArrayBuffer(44+n*ch*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*ch*2,true);
@@ -171,6 +185,7 @@ $('dlBtn').addEventListener('click',async()=>{status('Mixing…');save(wav(await
 $('dlVoc').addEventListener('click',()=>save(wav(voc),fname('vocal only')));
 $('shareBtn').addEventListener('click',async()=>{status('Mixing…');const blob=wav(await renderMix()),file=new File([blob],fname('vocal demo'),{type:'audio/wav'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Vocal demo'});status('Shared.')}catch(e){status('Share cancelled.')}}else{save(blob,file.name);status('Sharing not supported here, so it downloaded instead.')}});
+['polish','verb'].forEach(i=>$(i).addEventListener('change',()=>{if(playing){stopAll();$('playBtn').click()}}));
 draw();
 }
 </script>
