@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocal booth</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0c0b;--panel:#1a1614;--line:#2c2522;--ink:#f6efe8;--mut:#a99d94;--hot:#ff4a1c;--beat:#f2b84b;--voc:#5fd3c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font:400 clamp(32px,8vw,48px)/1.05 "Archivo Black",Impact,sans-serif;margin:8px 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.file{font:700 16px Inter,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#26201d;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid var(--beat);outline-offset:2px}
+.rec{background:var(--hot);border-color:var(--hot);color:#fff;font-size:18px;min-height:64px;padding:0 28px;border-radius:40px}
+.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ff4a1c33}}
+@media(prefers-reduced-motion:reduce){.rec.on{animation:none}}
+.go{background:var(--ink);color:#111;border-color:var(--ink)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.name{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+canvas{width:100%;height:120px;display:block;border-radius:10px;background:#120f0e;touch-action:none;cursor:pointer}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big{font:400 72px/1 "Archivo Black",sans-serif;text-align:center;color:var(--hot);min-height:72px;margin:6px 0}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 2px}
+label span{color:var(--mut);font-weight:400;float:right}
+input[type=range]{width:100%;height:36px;accent-color:var(--hot)}
+input[type=number]{font:16px Inter;width:80px;flex:none;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#120f0e;color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin:0}
+.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.tip{font-size:14px;color:var(--mut);margin:8px 0 0}
+#status{font-size:14px;color:var(--beat);min-height:21px;margin-top:8px}
+h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Vocal booth</h1>
+<p class="sub">Load the beat, put your headphones on, hit record, sing. Then play it back, mix it, and send it.</p>
+
+<section class="card">
+  <h2>1. The beat</h2>
+  <div class="row">
+    <label class="file" style="margin:0">Load beat<input id="beatFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac"></label>
+    <span id="beatName" class="name">No beat loaded yet</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2. Record</h2>
+  <canvas id="wave"></canvas>
+  <div class="legend"><span><b style="background:var(--beat)"></b>Beat</span><span><b style="background:var(--voc)"></b>Your vocal</span><span id="clock">0:00</span></div>
+  <div class="big" id="count"></div>
+  <div class="row" style="justify-content:center">
+    <button id="recBtn" class="rec" disabled>● Record</button>
+    <button id="playBtn" disabled>▶ Play</button>
+    <button id="stopBtn" disabled>■ Stop</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <label class="chk"><input id="countOn" type="checkbox" checked> Count-in</label>
+    <label class="chk" style="margin-left:6px">BPM <input id="bpm" type="number" min="40" max="220" value="90"></label>
+    <label class="chk" style="margin-left:6px"><input id="fromHead" type="checkbox"> Start from where I tapped</label>
+  </div>
+  <p class="tip">Tap the waveform to pick a spot. Recording again replaces the take (that's your retake).</p>
+  <div id="status"></div>
+</section>
+
+<section class="card">
+  <h2>3. Mix</h2>
+  <label for="vocVol">Vocal volume <span id="vocVolV">100%</span></label>
+  <input id="vocVol" type="range" min="0" max="200" value="100">
+  <label for="beatVol">Beat volume <span id="beatVolV">80%</span></label>
+  <input id="beatVol" type="range" min="0" max="150" value="80">
+  <label for="nudge">Line up vocal (if you sound late, slide left) <span id="nudgeV">0 ms</span></label>
+  <input id="nudge" type="range" min="-400" max="400" value="0" step="5">
+</section>
+
+<section class="card">
+  <h2>4. Send it</h2>
+  <div class="row">
+    <button id="shareBtn" class="go" disabled>Share mix</button>
+    <button id="dlBtn" disabled>Download mix (WAV)</button>
+    <button id="dlVoc" disabled>Vocal only</button>
+  </div>
+  <p class="tip">Share opens your phone's share sheet so you can text it straight to your brother.</p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let ctx,beat=null,beatName='beat',voc=null,vocOffset=0,mic=null,proc=null,chunks=[],recStart=0,beatT0=0,recording=false;
+let srcs=[],playing=false,startCtx=0,startPos=0,head=0,raf=0,beatGain,vocGain,beatPeaks=null,vocPeaks=null;
+const status=t=>$('status').textContent=t;
+const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+const nudge=()=>(+$('nudge').value)/1000;
+function ac(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();beatGain=ctx.createGain();vocGain=ctx.createGain();beatGain.connect(ctx.destination);vocGain.connect(ctx.destination);setVols()}if(ctx.state!=='running')ctx.resume();return ctx}
+function setVols(){const b=$('beatVol').value/100,v=$('vocVol').value/100;$('beatVolV').textContent=$('beatVol').value+'%';$('vocVolV').textContent=$('vocVol').value+'%';$('nudgeV').textContent=$('nudge').value+' ms';if(beatGain){beatGain.gain.value=b;vocGain.gain.value=v}}
+['beatVol','vocVol'].forEach(i=>$(i).addEventListener('input',setVols));
+$('nudge').addEventListener('input',()=>{setVols();draw()});
+
+function peaks(buf,n){const d=buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/n)),p=new Float32Array(n);for(let i=0;i<n;i++){let m=0;const s=i*step;for(let j=0;j<step;j+=4){const v=Math.abs(d[s+j]||0);if(v>m)m=v}p[i]=m}return p}
+function total(){let t=beat?beat.duration:0;if(voc)t=Math.max(t,vocOffset+nudge()+voc.duration);return t||1}
+
+function draw(){const c=$('wave'),w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);const T=total();
+ const bar=(p,x0,x1,col,y,hh)=>{if(!p)return;g.fillStyle=col;const n=p.length;for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/n,a=p[i]*hh;g.fillRect(x,y-a,Math.max(1,(x1-x0)/n-.5),a*2||1)}};
+ if(beat)bar(beatPeaks,0,w*beat.duration/T,'#f2b84b',h*.3,h*.25);
+ if(voc){const s=vocOffset+nudge();bar(vocPeaks,w*s/T,w*(s+voc.duration)/T,'#5fd3c4',h*.74,h*.22)}
+ const pos=curPos();g.fillStyle='#ff4a1c';g.fillRect(w*pos/T-1,0,2,h);$('clock').textContent=fmt(pos)+' / '+fmt(beat?beat.duration:0)}
+function curPos(){if(playing||recording)return startPos+(ctx.currentTime-startCtx);return head}
+addEventListener('resize',draw);
+$('wave').addEventListener('pointerdown',e=>{if(playing||recording||!beat)return;const r=e.currentTarget.getBoundingClientRect();head=Math.max(0,Math.min(beat.duration,(e.clientX-r.left)/r.width*total()));$('fromHead').checked=head>0.05;draw()});
+function loop(){draw();if(playing||recording){if(beat&&curPos()>total()+0.1){stopAll();return}raf=requestAnimationFrame(loop)}}
+
+$('beatFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;ac();status('Loading beat…');try{const ab=await f.arrayBuffer();beat=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});beatName=f.name.replace(/\.[^.]+$/,'');$('beatName').textContent=f.name+' · '+fmt(beat.duration);beatPeaks=peaks(beat,600);voc=null;vocPeaks=null;head=0;['recBtn','playBtn'].forEach(i=>$(i).disabled=false);exp(false);status('Beat loaded. Headphones on, then hit Record.');draw()}catch(err){status('Could not read that file. Try an MP3 or WAV.')}});
+
+function startBeat(at,from){const s=ctx.createBufferSource();s.buffer=beat;s.connect(beatGain);s.start(at,Math.min(from,beat.duration));srcs.push(s)}
+function click(at,hi){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.5,at);g.gain.exponentialRampToValueAtTime(.001,at+.08);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.1)}
+
+async function getMic(){if(mic)return mic;mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
+
+$('recBtn').addEventListener('click',async()=>{if(recording){stopAll();return}ac();stopAll();
+ try{await getMic()}catch(e){status('Mic blocked. Allow microphone access for this page in your browser settings, then try again.');return}
+ const src=ctx.createMediaStreamSource(mic);proc=ctx.createScriptProcessor(4096,1,1);chunks=[];let first=true;
+ const mute=ctx.createGain();mute.gain.value=0;src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+ proc.onaudioprocess=e=>{if(!recording)return;if(first){recStart=ctx.currentTime-e.inputBuffer.duration;first=false}chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
+ proc._src=src;
+ const from=$('fromHead').checked?head:0,spb=60/Math.max(40,+$('bpm').value||90),cnt=$('countOn').checked?4:0;
+ const t0=ctx.currentTime+0.15+cnt*spb;beatT0=t0;
+ for(let i=0;i<cnt;i++){const at=ctx.currentTime+0.15+i*spb;click(at,i===0);setTimeout(()=>{if(recording)$('count').textContent=cnt-i},(at-ctx.currentTime)*1000)}
+ setTimeout(()=>{$('count').textContent=''},(t0-ctx.currentTime)*1000);
+ startBeat(t0,from);recording=true;startCtx=t0;startPos=from;recFrom=from;
+ $('recBtn').textContent='■ Stop recording';$('recBtn').classList.add('on');$('playBtn').disabled=true;$('stopBtn').disabled=false;status('Recording… sing it!');loop()});
+let recFrom=0;
+
+function finishRec(){recording=false;if(proc){proc.onaudioprocess=null;try{proc._src.disconnect();proc.disconnect()}catch(e){}proc=null}
+ const n=chunks.reduce((a,c)=>a+c.length,0);if(n<ctx.sampleRate*0.3){status('Take was too short, try again.');return}
+ const b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let o=0;for(const c of chunks){d.set(c,o);o+=c.length}chunks=[];
+ voc=b;vocOffset=recFrom+(recStart-beatT0)-((ctx.outputLatency||0)+(ctx.baseLatency||0));vocPeaks=peaks(voc,Math.max(50,Math.round(600*voc.duration/(beat.duration||1))));
+ head=recFrom;exp(true);status('Got it. Hit Play to hear it back. Not feeling it? Hit Record again.')}
+
+function stopAll(){srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];if(recording)finishRec();if(playing)head=Math.min(curPos(),beat?beat.duration:0);playing=false;cancelAnimationFrame(raf);
+ $('recBtn').textContent='● Record';$('recBtn').classList.remove('on');$('playBtn').disabled=!beat;$('playBtn').textContent='▶ Play';$('stopBtn').disabled=true;$('count').textContent='';draw()}
+$('stopBtn').addEventListener('click',()=>{stopAll();head=0;draw()});
+
+$('playBtn').addEventListener('click',()=>{if(playing){stopAll();return}ac();if(head>=total()-0.05)head=0;const from=head,t=ctx.currentTime+0.08;
+ startBeat(t,from);if(voc){const vs=vocOffset+nudge(),s=ctx.createBufferSource();s.buffer=voc;s.connect(vocGain);if(vs>=from)s.start(t+(vs-from));else if(from-vs<voc.duration)s.start(t,from-vs);srcs.push(s)}
+ playing=true;startCtx=t;startPos=from;$('playBtn').textContent='❚❚ Pause';$('stopBtn').disabled=false;loop()});
+
+function exp(on){['shareBtn','dlBtn','dlVoc'].forEach(i=>$(i).disabled=!on)}
+async function renderMix(){const sr=44100,T=total(),len=Math.ceil(T*sr)+sr/10,O=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new O(2,len,sr);
+ const bg=oc.createGain();bg.gain.value=$('beatVol').value/100;bg.connect(oc.destination);const vg=oc.createGain();vg.gain.value=$('vocVol').value/100;vg.connect(oc.destination);
+ const b=oc.createBufferSource();b.buffer=beat;b.connect(bg);b.start(0);
+ const vs=vocOffset+nudge(),v=oc.createBufferSource();v.buffer=voc;v.connect(vg);if(vs>=0)v.start(vs);else v.start(0,-vs);
+ const out=await new Promise(res=>{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res)});return out}
+function wav(buf){const ch=buf.numberOfChannels,sr=buf.sampleRate,n=buf.length,dv=new DataView(new ArrayBuffer(44+n*ch*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*ch*2,true);
+ const data=[];for(let c=0;c<ch;c++)data.push(buf.getChannelData(c));let o=44,peak=0;for(let i=0;i<n;i++)for(let c=0;c<ch;c++)peak=Math.max(peak,Math.abs(data[c][i]));const k=peak>0.99?0.99/peak:1;
+ for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=data[c][i]*k;dv.setInt16(o,s<0?s*0x8000:s*0x7fff,true);o+=2}return new Blob([dv],{type:'audio/wav'})}
+const fname=x=>(beatName||'beat').replace(/[^\w\- ]+/g,'').trim()+' - '+x+'.wav';
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('dlBtn').addEventListener('click',async()=>{status('Mixing…');save(wav(await renderMix()),fname('vocal demo'));status('Mix saved.')});
+$('dlVoc').addEventListener('click',()=>save(wav(voc),fname('vocal only')));
+$('shareBtn').addEventListener('click',async()=>{status('Mixing…');const blob=wav(await renderMix()),file=new File([blob],fname('vocal demo'),{type:'audio/wav'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Vocal demo'});status('Shared.')}catch(e){status('Share cancelled.')}}else{save(blob,file.name);status('Sharing not supported here, so it downloaded instead.')}});
+draw();
+}
+</script>
+</body>
+</html>
