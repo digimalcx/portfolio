@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Savane d'Afrique · Authentic African Restaurant · Harlem</title>
+<meta name="description" content="Ivorian and West African cooking on 116th Street in Harlem. Grilled fish, attiéké, dibi, kedjenou. Open daily 12 PM to 1 AM. Downstairs lounge for private events.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#140d09; --char:#1f1510; --ember:#2b1c14;
+  --orange:#f26a1b; --orange-2:#ff8a3d; --green:#1f8a4c; --cream:#f8ecdc; --muted:#c9b39c;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--cream);font-family:"DM Sans",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.serif{font-family:"Fraunces",Georgia,serif}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+
+/* demo ribbon */
+.demo{position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(20,13,9,.85);border:1px solid rgba(248,236,220,.2);backdrop-filter:blur(8px);font-size:12px;padding:7px 12px;border-radius:99px;color:var(--muted)}
+.demo b{color:var(--orange-2)}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,padding .3s;padding:18px 0}
+nav.solid{background:rgba(20,13,9,.88);backdrop-filter:blur(10px);padding:10px 0;border-bottom:1px solid rgba(242,106,27,.25)}
+nav .wrap{display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo .sun{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 60%,var(--orange-2),var(--orange) 55%,#b8430b);display:grid;place-items:center;box-shadow:0 0 24px rgba(242,106,27,.5)}
+.logo .sun svg{width:22px}
+.logo span{font-family:"Fraunces";font-weight:900;font-size:20px;letter-spacing:.3px;line-height:1}
+.logo small{display:block;font-family:"DM Sans";font-weight:500;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.links{margin-left:auto;display:flex;gap:26px;font-size:15px}
+.links a{text-decoration:none;opacity:.85}
+.links a:hover{opacity:1;color:var(--orange-2)}
+.lang{display:flex;border:1px solid rgba(248,236,220,.3);border-radius:99px;overflow:hidden;font-size:12px;font-weight:700}
+.lang button{background:none;border:0;color:var(--cream);padding:6px 10px;cursor:pointer;font:inherit}
+.lang button.on{background:var(--cream);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:99px;border:0;cursor:pointer;font-size:15px;transition:transform .2s,background .2s}
+.btn:hover{background:var(--orange-2);transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(248,236,220,.55)}
+.btn.ghost:hover{border-color:var(--cream);background:rgba(248,236,220,.08)}
+.btn.sm{padding:9px 16px;font-size:14px}
+.burger{display:none}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;display:flex;align-items:flex-end}
+.hero .bg{position:absolute;inset:-6% 0 0 0;background:url(img/hero.webp) center/cover;transform-origin:center;will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,13,9,.92) 0%,rgba(20,13,9,.55) 45%,rgba(20,13,9,.1) 75%),linear-gradient(0deg,var(--ink) 0%,transparent 35%)}
+.hero .wrap{position:relative;z-index:2;padding-bottom:12vh}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--orange-2);font-weight:700}
+.flag{display:inline-flex;height:12px;width:24px;border-radius:2px;overflow:hidden}
+.flag i{flex:1}.flag i:nth-child(1){background:#f77f00}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:#009e60}
+.hero h1{font-family:"Fraunces";font-weight:900;font-size:clamp(48px,8.4vw,120px);line-height:.92;letter-spacing:-1.5px;margin:18px 0 22px;max-width:11ch}
+.hero h1 em{font-style:italic;color:var(--orange-2);font-weight:700}
+.hero p.lede{font-size:clamp(17px,1.6vw,21px);max-width:44ch;color:#eadbc8}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.open-now{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:14px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+.dot.closed{background:#e24b4b;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+
+/* marquee */
+.marquee{background:var(--orange);color:var(--ink);overflow:hidden;white-space:nowrap;padding:16px 0;transform:rotate(-1.2deg);margin:-10px -2vw 0;position:relative;z-index:3}
+.marquee .track{display:inline-block;animation:slide 32s linear infinite;font-family:"Fraunces";font-weight:900;font-size:28px;font-style:italic}
+.marquee span{margin:0 22px}
+.marquee span.s{font-style:normal;opacity:.55}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+section{padding:120px 0;position:relative}
+.eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--orange-2);font-weight:700;margin-bottom:14px}
+h2{font-family:"Fraunces";font-weight:900;font-size:clamp(38px,5vw,68px);line-height:1;letter-spacing:-1px}
+h2 em{font-style:italic;color:var(--orange-2);font-weight:700}
+.sub{color:var(--muted);font-size:18px;max-width:56ch;margin-top:18px}
+
+/* story */
+.story .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:center}
+.story blockquote{font-family:"Fraunces";font-size:clamp(24px,2.6vw,34px);line-height:1.25;font-weight:500}
+.story blockquote em{color:var(--orange-2)}
+.story p{color:#e4d3bf;margin-top:22px;font-size:17px}
+.stat-row{display:flex;gap:34px;margin-top:36px;flex-wrap:wrap}
+.stat b{display:block;font-family:"Fraunces";font-size:44px;font-weight:900;color:var(--orange-2);line-height:1}
+.stat span{font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.story .pic{border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;position:relative}
+.story .pic img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);will-change:transform}
+.story .pic .tag{position:absolute;left:16px;bottom:16px;background:rgba(20,13,9,.8);padding:8px 14px;border-radius:99px;font-size:13px}
+
+/* signatures */
+.sig{background:linear-gradient(180deg,var(--ink),var(--char))}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:54px}
+.card{background:var(--ember);border-radius:var(--r);overflow:hidden;border:1px solid rgba(248,236,220,.07);transition:transform .35s,border-color .35s}
+.card:hover{transform:translateY(-8px);border-color:rgba(242,106,27,.6)}
+.card .im{aspect-ratio:4/3;overflow:hidden}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .im img{transform:scale(1.08)}
+.card .tx{padding:20px 20px 24px}
+.card h3{font-family:"Fraunces";font-size:23px;font-weight:700;line-height:1.1}
+.card .fr{font-size:13px;color:var(--orange-2);font-style:italic;margin:4px 0 10px;font-family:"Fraunces"}
+.card p{font-size:14.5px;color:var(--muted)}
+
+/* menu */
+.menu-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:44px 0 30px}
+.tabs button{background:transparent;border:1.5px solid rgba(248,236,220,.22);color:var(--cream);padding:10px 18px;border-radius:99px;cursor:pointer;font:500 15px "DM Sans";transition:.2s}
+.tabs button:hover{border-color:var(--orange)}
+.tabs button.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.menu-panel{display:none;grid-template-columns:1fr 1fr;gap:0 60px}
+.menu-panel.on{display:grid;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.item{display:flex;align-items:baseline;gap:12px;padding:18px 0;border-bottom:1px dashed rgba(248,236,220,.16)}
+.item h4{font-size:18px;font-weight:700}
+.item small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:2px}
+.item .lead{flex:1;border-bottom:1px dotted rgba(248,236,220,.25);transform:translateY(-5px)}
+.item .p{font-family:"Fraunces";font-weight:700;color:var(--orange-2);white-space:nowrap}
+.note{margin-top:28px;background:rgba(242,106,27,.1);border:1px solid rgba(242,106,27,.35);border-radius:14px;padding:16px 20px;font-size:15px;color:#f3d9c2}
+.sides{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sides span{background:rgba(248,236,220,.08);border-radius:99px;padding:6px 13px;font-size:14px}
+
+/* downstairs */
+.down{padding:0;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+.down .bg{position:absolute;inset:-20% 0;background:url(img/lounge.webp) center/cover;will-change:transform}
+.down::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,20,.2),rgba(14,9,6,.92) 58%);z-index:1}
+.down .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:120px 0}
+.down .panel{grid-column:2}
+.down h2 em{color:#7fa8ff}
+.uses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:28px 0}
+.uses div{background:rgba(248,236,220,.07);border:1px solid rgba(248,236,220,.12);border-radius:12px;padding:12px 14px;font-size:15px}
+.uses div b{display:block;font-size:22px;margin-bottom:2px}
+form.inq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+form.inq input,form.inq select,form.inq textarea{width:100%;background:rgba(20,13,9,.7);border:1px solid rgba(248,236,220,.22);color:var(--cream);border-radius:12px;padding:13px 14px;font:15px "DM Sans"}
+form.inq textarea{grid-column:1/-1;min-height:80px;resize:vertical}
+form.inq .btn{grid-column:1/-1;justify-content:center}
+.sent{display:none;grid-column:1/-1;background:rgba(31,138,76,.2);border:1px solid var(--green);border-radius:12px;padding:14px;font-size:15px}
+
+/* drinks */
+.drinks .grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:60px;align-items:center}
+.drinks .pic{border-radius:var(--r);overflow:hidden}
+.juice-list{margin-top:28px;display:grid;gap:12px}
+.juice{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--ember)}
+.juice i{width:38px;height:38px;border-radius:50%;flex:none}
+.juice b{display:block}
+.juice span{font-size:14px;color:var(--muted)}
+.hh{margin-top:22px;display:inline-flex;gap:12px;align-items:center;border:1.5px dashed var(--orange);border-radius:14px;padding:12px 18px}
+.hh b{font-family:"Fraunces";font-size:28px;color:var(--orange-2)}
+
+/* visit */
+.visit{background:var(--char)}
+.visit .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:stretch}
+.info{display:grid;gap:22px;margin-top:34px}
+.info h5{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--orange-2);margin-bottom:6px}
+.info p{font-size:19px}
+.hours{width:100%;border-collapse:collapse;font-size:16px}
+.hours td{padding:5px 0;border-bottom:1px solid rgba(248,236,220,.08)}
+.hours td:last-child{text-align:right;color:var(--muted)}
+.hours tr.today td{color:var(--orange-2);font-weight:700}
+.order{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.map{border-radius:var(--r);overflow:hidden;min-height:420px;border:1px solid rgba(248,236,220,.1);filter:grayscale(.4) contrast(1.05)}
+.map iframe{width:100%;height:100%;border:0;min-height:420px}
+
+footer{padding:60px 0 90px;border-top:1px solid rgba(248,236,220,.08);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--orange-2)}
+
+/* call bar (mobile) */
+.callbar{display:none}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+@media (max-width:900px){
+  .links{display:none}
+  .story .grid,.drinks .grid,.visit .grid{grid-template-columns:1fr;gap:40px}
+  .cards{grid-template-columns:1fr 1fr}
+  .menu-panel{grid-template-columns:1fr}
+  .down .wrap{grid-template-columns:1fr}
+  .down .panel{grid-column:1}
+  .down::before{background:linear-gradient(180deg,rgba(14,9,6,.35),rgba(14,9,6,.94) 40%)}
+  section{padding:90px 0}
+  .hero::after{background:linear-gradient(0deg,var(--ink) 5%,rgba(20,13,9,.55) 55%,rgba(20,13,9,.2))}
+  .callbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(20,13,9,.95);border-top:1px solid rgba(242,106,27,.4);padding:10px;gap:10px}
+  .callbar a{flex:1;justify-content:center}
+  .demo{bottom:74px}
+  footer{padding-bottom:120px}
+}
+@media (max-width:560px){
+  .cards{grid-template-columns:1fr}
+  form.inq,.uses{grid-template-columns:1fr}
+  .nav-call{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <div class="sun"><svg viewBox="0 0 24 24" fill="none" stroke="#140d09" stroke-width="2"><path d="M3 17h18M6 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M12 7V4M5.6 9.6 3.8 7.8M18.4 9.6l1.8-1.8"/></svg></div>
+      <div><span>La Savane</span><small>d'Afrique · Harlem</small></div>
+    </a>
+    <div class="links">
+      <a href="#menu" data-i="nav_menu">Menu</a>
+      <a href="#downstairs" data-i="nav_down">Downstairs</a>
+      <a href="#drinks" data-i="nav_drinks">Drinks</a>
+      <a href="#visit" data-i="nav_visit">Visit</a>
+    </div>
+    <div class="lang" role="group" aria-label="Language"><button class="on" data-l="en">EN</button><button data-l="fr">FR</button></div>
+    <a class="btn sm nav-call" href="tel:+16464904644" data-i="call">Call to order</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="bg" id="heroBg"></div>
+  <div class="wrap">
+    <div class="kicker rv"><span class="flag"><i></i><i></i><i></i></span><span data-i="kicker">Authentic African Restaurant · 239 W 116th St</span></div>
+    <h1 class="rv d1" data-i="h1">Abidjan <em>on</em> 116th Street.</h1>
+    <p class="lede rv d2" data-i="lede">Whole grilled fish, attiéké, dibi off the grill and stews that taste like somebody's mother made them. Ivorian at heart, West African all the way through.</p>
+    <div class="ctas rv d3">
+      <a class="btn" href="#menu" data-i="see_menu">See the menu</a>
+      <a class="btn ghost" href="#downstairs" data-i="book_down">Book the downstairs</a>
+    </div>
+    <div class="open-now rv d3"><span class="dot" id="dot"></span><span id="openTxt">Open daily 12 PM to 1 AM</span></div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mq"></div></div>
+
+<section class="story">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow rv" data-i="story_eye">Our story</div>
+      <blockquote class="rv d1" data-i="story_q">Two taxi drivers, one from <em>Côte d'Ivoire</em>, one from <em>Guinea</em>, missed the food from home. So they opened a place to cook it.</blockquote>
+      <p class="rv d2" data-i="story_p">Today La Savane is where Harlem comes for poisson braisé on a Friday night, for a plate of attiéké after a long shift, and for the parties downstairs that run till close. The name means "the savannah," and everything on the plate is a love letter to home.</p>
+      <div class="stat-row rv d3">
+        <div class="stat"><b>4.1★</b><span data-i="stat1">550+ Google reviews</span></div>
+        <div class="stat"><b>1 AM</b><span data-i="stat2">Open late, every day</span></div>
+        <div class="stat"><b>4</b><span data-i="stat3">Countries on the menu</span></div>
+      </div>
+    </div>
+    <div class="pic rv d2"><img id="storyImg" src="img/kedjenou.webp" alt="Kedjenou chicken stew in a clay pot"><span class="tag">Kedjenou · slow-cooked in the canari</span></div>
+  </div>
+</section>
+
+<section class="sig">
+  <div class="wrap">
+    <div class="eyebrow rv" data-i="sig_eye">What to order first</div>
+    <h2 class="rv d1" data-i="sig_h">The plates people <em>come back for.</em></h2>
+    <div class="cards">
+      <article class="card rv"><div class="im"><img src="img/hero.webp" alt="Grilled whole fish with attiéké"></div><div class="tx"><h3>Poisson Braisé</h3><div class="fr">grilled seasoned whole fish</div><p data-i="c1">Tilapia, salmon or red snapper, charred on the grill. Get it with attiéké and the tomato-onion medley.</p></div></article>
+      <article class="card rv d1"><div class="im"><img src="img/dibi.webp" alt="Dibi lamb chops with onions"></div><div class="tx"><h3>Dibi Mouton</h3><div class="fr">grilled seasoned lamb chops</div><p data-i="c2">Reviewers call it "extremely juicy." Fair warning: the portion is big.</p></div></article>
+      <article class="card rv d2"><div class="im"><img src="img/kedjenou.webp" alt="Kedjenou stew"></div><div class="tx"><h3>Kedjenou</h3><div class="fr">Ivorian slow-cooked stew</div><p data-i="c3">Chicken and vegetables simmered low in their own juices. Comes with one side.</p></div></article>
+      <article class="card rv d3"><div class="im"><img src="img/alloco.webp" alt="Alloco fried plantains"></div><div class="tx"><h3>Alloco</h3><div class="fr">fried sweet plantains</div><p data-i="c4">The side everyone ends up fighting over. Add the pepper sauce.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="wrap">
+    <div class="menu-head">
+      <div>
+        <div class="eyebrow rv" data-i="menu_eye">The menu</div>
+        <h2 class="rv d1" data-i="menu_h">Every plate, <em>every side.</em></h2>
+      </div>
+      <a class="btn ghost rv" href="tel:+16464904644" data-i="call_pickup">Call for pickup · 646-490-4644</a>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+    <div class="note rv"><b data-i="how_b">How plates work:</b> <span data-i="how">grills come with your choice of one side plus the fresh tomato-onion medley. Stews come with one side, $16.50.</span>
+      <div class="sides" id="sides"></div>
+    </div>
+  </div>
+</section>
+
+<section class="down" id="downstairs">
+  <div class="bg" id="downBg"></div>
+  <div class="wrap">
+    <div class="panel">
+      <div class="eyebrow rv" style="color:#7fa8ff" data-i="down_eye">Downstairs at La Savane</div>
+      <h2 class="rv d1" data-i="down_h">The party <em>is downstairs.</em></h2>
+      <p class="sub rv d2" data-i="down_p">Our lower level is yours for the night. Birthdays, naming ceremonies, watch parties, after-work, album listenings. We handle the food and the bar, you bring the people.</p>
+      <div class="uses rv d2">
+        <div><b>🎂</b><span data-i="u1">Birthdays & showers</span></div>
+        <div><b>⚽</b><span data-i="u2">AFCON & match nights</span></div>
+        <div><b>🎶</b><span data-i="u3">DJ nights & listenings</span></div>
+        <div><b>🍽️</b><span data-i="u4">Catered group dinners</span></div>
+      </div>
+      <form class="inq rv d3" id="inq">
+        <input type="text" placeholder="Your name" data-ph="ph_name" required>
+        <input type="tel" placeholder="Phone" data-ph="ph_phone" required>
+        <input type="date" aria-label="Date">
+        <select aria-label="Guests"><option>10–20 guests</option><option>20–40 guests</option><option>40+ guests</option></select>
+        <textarea placeholder="What are we celebrating?" data-ph="ph_what"></textarea>
+        <button class="btn" type="submit" data-i="send">Check the date</button>
+        <div class="sent" id="sent" data-i="sent">Got it. We'll text you back within a day to confirm the date and menu. (Demo: nothing was sent.)</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="drinks" id="drinks">
+  <div class="wrap grid">
+    <div class="pic rv"><img src="img/juices.webp" alt="Bissap, ginger and baobab juices"></div>
+    <div>
+      <div class="eyebrow rv" data-i="dr_eye">From the bar</div>
+      <h2 class="rv d1" data-i="dr_h">Made in house, <em>poured cold.</em></h2>
+      <div class="juice-list">
+        <div class="juice rv d1"><i style="background:#9b1430"></i><div><b>Bissap</b><span data-i="j1">Hibiscus, a little mint, a lot of color</span></div></div>
+        <div class="juice rv d2"><i style="background:#e7c66a"></i><div><b>Gnamakoudji</b><span data-i="j2">Fresh ginger juice with a real kick</span></div></div>
+        <div class="juice rv d2"><i style="background:#e9dcc6"></i><div><b>Bouye</b><span data-i="j3">Creamy baobab fruit juice</span></div></div>
+        <div class="juice rv d3"><i style="background:linear-gradient(135deg,#f0a63a,#d2364b)"></i><div><b>La Savane Special</b><span data-i="j4">Passion fruit & strawberry, house virgin cocktail</span></div></div>
+      </div>
+      <div class="hh rv d3"><b>$5</b><span data-i="hh">Happy hour beers: Heineken, Corona, Guinness</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow rv" data-i="v_eye">Come through</div>
+      <h2 class="rv d1" data-i="v_h">Find us on <em>116th.</em></h2>
+      <div class="info">
+        <div class="rv"><h5 data-i="addr">Address</h5><p>239 W 116th St<br>New York, NY 10026</p><p style="font-size:15px;color:var(--muted);margin-top:4px" data-i="trains">2/3 or B/C to 116th St</p></div>
+        <div class="rv d1"><h5 data-i="hrs">Hours</h5><table class="hours" id="hours"></table></div>
+        <div class="rv d2"><h5 data-i="ph">Phone</h5><p><a href="tel:+16464904644" style="text-decoration:none">646-490-4644</a></p></div>
+      </div>
+      <div class="order rv d3">
+        <a class="btn" href="tel:+16464904644" data-i="call">Call to order</a>
+        <a class="btn ghost" href="#" onclick="return demoLink()" data-i="deliv">Delivery apps</a>
+        <a class="btn ghost" href="https://maps.google.com/?q=La+Savane+d%27Afrique+239+W+116th+St+New+York" target="_blank" rel="noopener" data-i="dir">Directions</a>
+      </div>
+    </div>
+    <div class="map rv d2"><iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q=239%20W%20116th%20St%2C%20New%20York%2C%20NY%2010026&z=16&output=embed"></iframe></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© La Savane d'Afrique · 239 W 116th St, Harlem</div>
+    <div>Sample site by <a href="https://www.sitesbykato.com" target="_blank" rel="noopener">Sites by Kato</a>. Photos are stand-ins until we shoot your real plates.</div>
+  </div>
+</footer>
+
+<div class="demo">Demo by <b>Sites by Kato</b></div>
+<div class="callbar"><a class="btn" href="tel:+16464904644" data-i="call">Call to order</a><a class="btn ghost" href="#menu" data-i="nav_menu">Menu</a></div>
+
+<script>
+// ---------- MENU (names from the restaurant's current menu; prices to confirm) ----------
+const MENU = {
+  "Grill · Fish": [
+    ["Poisson Braisé","Grilled seasoned whole fish"],
+    ["Poisson Grillé","Fried seasoned whole fish"],
+    ["Poisson Fillet","Seasoned fish fillet"],
+    ["Salmon","Grilled, with one side"],
+    ["Red Snapper","Whole, grilled or fried"],
+    ["Garba Poisson Grillé","Abidjan street classic with attiéké"]
+  ],
+  "Grill · Meat": [
+    ["Dibi Mouton","Grilled seasoned lamb chops"],
+    ["Dibi Mouton Simple","Lamb chops, no side"],
+    ["Gigot","Lamb shank"],
+    ["Gigot Simple","Lamb shank, no side"],
+    ["La Savane Steak","Fresh grilled steak"],
+    ["Brochette Beef","Beef skewers"],
+    ["Brochette Chicken","Chicken skewers"]
+  ],
+  "Poultry": [
+    ["Dibi Poulet","Grilled seasoned chicken"],
+    ["Dibi Poulet Simple","Grilled chicken, no side"],
+    ["Pintade Grillée","Grilled guinea fowl"],
+    ["Pintade Simple","Guinea fowl, no side"],
+    ["Burger","For the one friend who has to"]
+  ],
+  "Stews": [
+    ["Sauce Arachide","Peanut stew","$16.50"],
+    ["Kedjenou","Ivorian slow-cooked chicken","$16.50"],
+    ["Sauce Aubergine","Eggplant stew","$16.50"],
+    ["Djoumblé","Dried okra stew","$16.50"],
+    ["Pepper Soup","Spicy, light, restorative","$16.50"]
+  ],
+  "Starters": [
+    ["Nems","Crispy spring rolls"],
+    ["Fataya","Fried pastries, fish or meat"],
+    ["Chawarma","Dakar-style wrap"],
+    ["Bean Seasoning","Vegan"]
+  ]
+};
+const SIDES = ["Attiéké","Alloco","Foutou","Placali","Couscous","Rice","Jollof","Sauce simple"];
+
+const tabs=document.getElementById('tabs'), panels=document.getElementById('panels');
+Object.keys(MENU).forEach((k,i)=>{
+  const b=document.createElement('button');b.textContent=k;if(!i)b.classList.add('on');
+  const p=document.createElement('div');p.className='menu-panel'+(i?'':' on');
+  p.innerHTML=MENU[k].map(([n,d,pr])=>`<div class="item"><h4>${n}<small>${d}</small></h4><span class="lead"></span><span class="p">${pr||''}</span></div>`).join('');
+  b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));panels.querySelectorAll('.menu-panel').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.classList.add('on')};
+  tabs.appendChild(b);panels.appendChild(p);
+});
+document.getElementById('sides').innerHTML=SIDES.map(s=>`<span>${s}</span>`).join('');
+
+// marquee
+const words=["Attiéké","Alloco","Dibi","Kedjenou","Garba","Foutou","Placali","Bissap","Poisson braisé","Pintade"];
+document.getElementById('mq').innerHTML=[...words,...words].map(w=>`<span>${w}</span><span class="s">✦</span>`).join('');
+
+// hours + open now (NY time)
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));
+const today=ny.getDay(), h=ny.getHours();
+document.getElementById('hours').innerHTML=[1,2,3,4,5,6,0].map(d=>`<tr class="${d===today?'today':''}"><td>${DAYS[d]}</td><td>12 PM – 1 AM</td></tr>`).join('');
+const open = h>=12 || h<1;
+if(!open){document.getElementById('dot').classList.add('closed');document.getElementById('openTxt').textContent='Closed now · opens at 12 PM';}
+else document.getElementById('openTxt').textContent='Open now · until 1 AM';
+
+// nav + parallax + reveal
+const nav=document.getElementById('nav'),heroBg=document.getElementById('heroBg'),downBg=document.getElementById('downBg'),storyImg=document.getElementById('storyImg'),down=document.getElementById('downstairs');
+function onScroll(){
+  const y=scrollY;nav.classList.toggle('solid',y>40);
+  heroBg.style.transform=`translateY(${y*.3}px) scale(${1+y*.0003})`;
+  const r=down.getBoundingClientRect();downBg.style.transform=`translateY(${r.top*-.15}px) scale(1.15)`;
+  const s=storyImg.getBoundingClientRect();storyImg.style.transform=`scale(1.15) translateY(${(s.top-innerHeight/2)*-.06}px)`;
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+document.getElementById('inq').addEventListener('submit',e=>{e.preventDefault();document.getElementById('sent').style.display='block';});
+function demoLink(){alert('Demo: this button would open your DoorDash / Uber Eats / Grubhub page.');return false;}
+
+// EN / FR
+const FR={
+ nav_menu:"Menu",nav_down:"En bas",nav_drinks:"Boissons",nav_visit:"Nous trouver",call:"Appeler pour commander",
+ kicker:"Restaurant africain authentique · 239 W 116th St",
+ h1:"Abidjan <em>sur</em> la 116e rue.",
+ lede:"Poisson braisé entier, attiéké, dibi sorti du grill et des sauces qui ont le goût de la cuisine de maman. Ivoirien de cœur, ouest-africain jusqu'au bout.",
+ see_menu:"Voir le menu",book_down:"Réserver la salle du bas",
+ story_eye:"Notre histoire",
+ story_q:"Deux chauffeurs de taxi, l'un de <em>Côte d'Ivoire</em>, l'autre de <em>Guinée</em>, avaient le mal du pays. Alors ils ont ouvert un endroit pour cuisiner comme chez eux.",
+ story_p:"Aujourd'hui, La Savane, c'est le poisson braisé du vendredi soir, l'attiéké après une longue journée et les fêtes en bas jusqu'à la fermeture. Chaque assiette est une lettre d'amour au pays.",
+ stat1:"550+ avis Google",stat2:"Ouvert tard, tous les jours",stat3:"Pays au menu",
+ sig_eye:"À goûter en premier",sig_h:"Les plats pour lesquels <em>on revient.</em>",
+ c1:"Tilapia, saumon ou vivaneau, grillé au charbon. Avec attiéké et la salade tomate-oignon.",c2:"Juteux et bien assaisonné. Attention : la portion est généreuse.",c3:"Poulet et légumes mijotés doucement dans leur jus. Servi avec un accompagnement.",c4:"L'accompagnement que tout le monde se dispute. Avec le piment.",
+ menu_eye:"Le menu",menu_h:"Chaque plat, <em>chaque accompagnement.</em>",call_pickup:"À emporter · 646-490-4644",
+ how_b:"Comment ça marche :",how:"les grillades sont servies avec un accompagnement au choix et la salade tomate-oignon. Les sauces avec un accompagnement, 16,50 $.",
+ down_eye:"En bas à La Savane",down_h:"La fête, <em>c'est en bas.</em>",
+ down_p:"Notre salle du bas est à vous pour la soirée. Anniversaires, baptêmes, matchs, afterworks. On s'occupe de la cuisine et du bar, vous amenez le monde.",
+ u1:"Anniversaires",u2:"Soirées CAN & matchs",u3:"Soirées DJ",u4:"Dîners de groupe",
+ send:"Vérifier la date",sent:"Bien reçu. On vous répond par SMS sous 24 h. (Démo : rien n'a été envoyé.)",
+ dr_eye:"Au bar",dr_h:"Fait maison, <em>servi frais.</em>",j1:"Hibiscus, un peu de menthe",j2:"Jus de gingembre frais qui pique",j3:"Jus de pain de singe (baobab)",j4:"Fruit de la passion & fraise, cocktail sans alcool",hh:"Happy hour : Heineken, Corona, Guinness",
+ v_eye:"Passez nous voir",v_h:"Sur la <em>116e.</em>",addr:"Adresse",trains:"Métro 2/3 ou B/C, 116th St",hrs:"Horaires",ph:"Téléphone",deliv:"Livraison",dir:"Itinéraire"
+};
+const PH_FR={ph_name:"Votre nom",ph_phone:"Téléphone",ph_what:"On fête quoi ?"};
+const EN={};document.querySelectorAll('[data-i]').forEach(el=>{EN[el.dataset.i]=EN[el.dataset.i]||el.innerHTML});
+const PH_EN={};document.querySelectorAll('[data-ph]').forEach(el=>PH_EN[el.dataset.ph]=el.placeholder);
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{
+  const fr=b.dataset.l==='fr';document.documentElement.lang=fr?'fr':'en';
+  document.querySelectorAll('.lang button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i;el.innerHTML=fr&&FR[k]?FR[k]:EN[k]});
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=fr?PH_FR[el.dataset.ph]:PH_EN[el.dataset.ph]);
+});
+</script>
+</body>
+</html>

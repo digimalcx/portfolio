@@ -27,7 +27,7 @@ a{color:inherit}
 .brand{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:var(--gutter-l);z-index:20;font:400 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 .brand span{color:var(--brass)}
 .talk{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:var(--gutter-r);z-index:20;font:600 13px/1 var(--body);color:var(--night);background:var(--brass);padding:10px 16px;border-radius:999px;text-decoration:none}
-.scroller{height:1000vh;position:relative}
+.scroller{height:1250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
 
 /* the film box: 16:9-ish, sized to cover the viewport */
@@ -111,6 +111,7 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
         <img data-site="harlem-haberdashery" alt="Harlem Haberdashery website scrolling">
         <img data-site="harlem-chocolate-factory" alt="Harlem Chocolate Factory website scrolling">
         <img data-site="bakery" alt="Bakery streetwear website scrolling">
+        <img data-site="la-savane" alt="La Savane d'Afrique restaurant website scrolling">
       </div>
       <canvas id="hand" width="680" height="388"></canvas>
       <div class="vignette"></div>
@@ -119,6 +120,7 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
       <img data-site="harlem-haberdashery" alt="">
       <img data-site="harlem-chocolate-factory" alt="">
       <img data-site="bakery" alt="">
+      <img data-site="la-savane" alt="">
     </div>
 
     <div class="title" id="title">
@@ -149,12 +151,19 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
         <p class="d">A drop-day store: menu-board product list, release calendar, collab page and a full checkout.</p>
         <a href="work/bakery.html" target="_blank" rel="noopener">View the full site</a>
       </div>
+      <div class="cap" id="cap3">
+        <span class="k">04 / West African restaurant</span>
+        <span class="t">La Savane d'Afrique</span>
+        <p class="d">Abidjan on 116th Street: signature plates, the full menu, a booking form for the downstairs lounge, open-now hours and an English/French switch.</p>
+        <a href="work/la-savane.html" target="_blank" rel="noopener">View the full site</a>
+      </div>
     </div>
 
     <div class="meter" id="meter" aria-hidden="true">
       <span id="m0"><i></i>01 Menswear</span>
       <span id="m1"><i></i>02 Chocolatier</span>
       <span id="m2"><i></i>03 Streetwear</span>
+      <span id="m3"><i></i>04 Restaurant</span>
     </div>
   </div>
 </div>
@@ -177,6 +186,11 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
       <span class="k">Streetwear · Harlem</span><span class="t">Bakery</span>
       <p class="d">Drop calendar, collab page, menu-board shop and checkout.</p>
     </a>
+    <a class="card" href="work/la-savane.html" target="_blank" rel="noopener">
+      <div class="shot"><img src="img/la-savane-desk.jpg" alt="La Savane d'Afrique website" loading="lazy"></div>
+      <span class="k">West African restaurant · Harlem</span><span class="t">La Savane d'Afrique</span>
+      <p class="d">Menu, downstairs event bookings, open-now hours, English and French.</p>
+    </a>
   </div>
 </section>
 
@@ -194,12 +208,12 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
 (function(){
   const OPENER_N=97, HAND_N=60;          // frame counts in media/opener and media/hand
   const ASPECT=1920/1088;                          // film aspect
-  const SITES=['harlem-haberdashery','harlem-chocolate-factory','bakery'];
+  const SITES=['harlem-haberdashery','harlem-chocolate-factory','bakery','la-savane'];
   const $=id=>document.getElementById(id);
   const phoneMQ=matchMedia('(max-width: 700px)');
   const box=$('box'), film=$('film'), fctx=film.getContext('2d'), hand=$('hand'), hctx=hand.getContext('2d');
   const screenImgs=[...document.querySelectorAll('#screen img')], phoneImgs=[...document.querySelectorAll('#pframe img')];
-  const caps=[0,1,2].map(i=>$('cap'+i));
+  const caps=SITES.map((_,i)=>i).map(i=>$('cap'+i));
   const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), seg=(p,a,b)=>clamp((p-a)/(b-a));
   const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
@@ -219,7 +233,7 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
   }
 
   // ---------- timeline (p = 0..1 over the pinned section) ----------
-  // 0-.18 film: street -> desk | .18-.21 settle | .21-.93 three sites | .93-1 pull back
+  // 0-.18 film: street -> desk | .18-.21 settle | .21-.93 the sites | .93-1 pull back
   const S0=.21,S1=.93,PER=(S1-S0)/SITES.length;
   function siteState(p){const t=clamp((p-S0)/(S1-S0))*SITES.length;const i=Math.min(SITES.length-1,Math.floor(t));return {i,local:t-i};}
   const state={p:0};
@@ -233,7 +247,7 @@ footer{text-align:center;color:var(--dim);font:500 11px/1 var(--mono);letter-spa
     caps.forEach((c,k)=>{const on=inSites&&k===i;const fade=on?Math.min(1,local*12,(1-local)*12+ (k===SITES.length-1?1:0)):0;
       c.style.opacity=fade;c.style.visibility=fade>0.02?'visible':'hidden';c.style.transform='translateY('+(1-fade)*14+'px)';});
     $('meter').style.opacity=seg(p,S0-.02,S0)*(1-seg(p,S1,S1+.02));
-    for(let k=0;k<3;k++)$('m'+k).classList.toggle('on',k===i);
+    for(let k=0;k<SITES.length;k++)$('m'+k).classList.toggle('on',k===i);
     // site images: slide within screen, crossfade at each boundary
     const imgs=phone?phoneImgs:screenImgs, holder=phone?$('pframe'):$('screen');
     imgs.forEach((im,k)=>{
