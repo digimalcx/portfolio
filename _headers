@@ -1,0 +1,11 @@
+# Client demos open normally but stay out of search results, so they don't
+# compete with the businesses' own sites. Don't block them in robots.txt:
+# Google has to fetch a page to see noindex.
+/work/*
+  X-Robots-Tag: noindex
+/la-savane/*
+  X-Robots-Tag: noindex
+
+# The pages.dev copy of the site is a duplicate of www.sitesbykato.com.
+https://portfolio-f51.pages.dev/*
+  X-Robots-Tag: noindex
